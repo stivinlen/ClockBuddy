@@ -242,48 +242,48 @@ export default function MobilePage() {
               </div>
             </div>
 
-            {/* iOS Style Clock Buttons */}
-            <div className="space-y-4 mb-8">
+            {/* Large Circle Clock Buttons */}
+            <div className="flex flex-col items-center space-y-8 mb-8">
               {/* Clock In Button */}
               <button
-                className={`w-full h-20 rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
+                className={`w-48 h-48 rounded-full shadow-2xl transition-all duration-300 transform active:scale-90 ${
                   todayRecord?.clockIn && !todayRecord?.clockOut
-                    ? 'bg-gray-200 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-green-200'
+                    ? 'bg-gray-300 cursor-not-allowed shadow-gray-200'
+                    : 'bg-gradient-to-br from-green-400 via-green-500 to-emerald-600 hover:from-green-500 hover:via-green-600 hover:to-emerald-700 shadow-green-300 hover:shadow-green-400'
                 } ${clockInMutation.isPending ? 'animate-pulse' : ''}`}
                 onClick={() => clockInMutation.mutate()}
                 disabled={clockInMutation.isPending || (todayRecord?.clockIn && !todayRecord?.clockOut)}
               >
-                <div className="flex items-center justify-center space-x-4">
+                <div className="flex flex-col items-center justify-center space-y-2">
                   {clockInMutation.isPending ? (
-                    <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
-                    <LogIn className="text-white" size={32} />
+                    <LogIn className="text-white" size={48} />
                   )}
-                  <span className="text-white text-2xl font-semibold">
-                    {clockInMutation.isPending ? '打卡中...' : '上班打卡'}
+                  <span className="text-white text-xl font-bold">
+                    {clockInMutation.isPending ? '打卡中' : '上班打卡'}
                   </span>
                 </div>
               </button>
 
               {/* Clock Out Button */}
               <button
-                className={`w-full h-20 rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
+                className={`w-48 h-48 rounded-full shadow-2xl transition-all duration-300 transform active:scale-90 ${
                   !todayRecord?.clockIn || todayRecord?.clockOut
-                    ? 'bg-gray-200 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 shadow-orange-200'
+                    ? 'bg-gray-300 cursor-not-allowed shadow-gray-200'
+                    : 'bg-gradient-to-br from-orange-400 via-orange-500 to-red-600 hover:from-orange-500 hover:via-orange-600 hover:to-red-700 shadow-orange-300 hover:shadow-orange-400'
                 } ${clockOutMutation.isPending ? 'animate-pulse' : ''}`}
                 onClick={() => clockOutMutation.mutate()}
                 disabled={clockOutMutation.isPending || !todayRecord?.clockIn || todayRecord?.clockOut}
               >
-                <div className="flex items-center justify-center space-x-4">
+                <div className="flex flex-col items-center justify-center space-y-2">
                   {clockOutMutation.isPending ? (
-                    <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
-                    <LogOut className="text-white" size={32} />
+                    <LogOut className="text-white" size={48} />
                   )}
-                  <span className="text-white text-2xl font-semibold">
-                    {clockOutMutation.isPending ? '打卡中...' : '下班打卡'}
+                  <span className="text-white text-xl font-bold">
+                    {clockOutMutation.isPending ? '打卡中' : '下班打卡'}
                   </span>
                 </div>
               </button>
