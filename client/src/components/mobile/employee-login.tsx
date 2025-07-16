@@ -33,7 +33,7 @@ export default function EmployeeLogin({ onLoginSuccess }: EmployeeLoginProps) {
     onSuccess: (employee) => {
       toast({
         title: "登录成功",
-        description: `欢迎，${employee.name}！`,
+        description: `欢迎，${employee?.name || "用户"}！`,
       });
       onLoginSuccess(employee);
     },
