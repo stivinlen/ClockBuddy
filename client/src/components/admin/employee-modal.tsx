@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,13 +52,30 @@ export default function EmployeeModal({ isOpen, onClose, employee }: EmployeeMod
     reset,
   } = useForm<EmployeeFormData>({
     resolver: zodResolver(employeeSchema),
-    defaultValues: employee || {
+    defaultValues: {
       name: "",
       employeeId: "",
       department: "",
       position: "",
     },
   });
+
+  // 当employee prop变化时，重新填充表单数据
+  useEffect(() => {
+    if (employee) {
+      setValue("name", employee.name);
+      setValue("employeeId", employee.employeeId);
+      setValue("department", employee.department);
+      setValue("position", employee.position || "");
+    } else {
+      reset({
+        name: "",
+        employeeId: "",
+        department: "",
+        position: "",
+      });
+    }
+  }, [employee, setValue, reset]);
 
   const department = watch("department");
   const departments = ["技术部", "销售部", "行政部", "财务部"];
