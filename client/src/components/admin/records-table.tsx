@@ -189,60 +189,29 @@ export default function RecordsTable({
 
   return (
     <>
-      {/* Sticky Header */}
-      <div className="sticky top-0 z-50 bg-white border-b shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full table-fixed">
-            <thead>
-              <tr className="text-sm font-medium text-slate-700">
-                {showEmployeesOnly ? (
-                  <>
-                    <th className="h-12 px-4 text-left align-middle w-96">员工</th>
-                    <th className="h-12 px-4 text-left align-middle w-32">部门</th>
-                    <th className="h-12 px-4 text-left align-middle w-32">职位</th>
-                    <th className="h-12 px-4 text-left align-middle w-24">操作</th>
-                  </>
-                ) : (
-                  <>
-                    <th className="h-12 px-4 text-left align-middle w-64">员工</th>
-                    <th className="h-12 px-4 text-left align-middle w-24">部门</th>
-                    <th className="h-12 px-4 text-left align-middle w-24">日期</th>
-                    <th className="h-12 px-4 text-left align-middle w-24">上班时间</th>
-                    <th className="h-12 px-4 text-left align-middle w-24">下班时间</th>
-                    <th className="h-12 px-4 text-left align-middle w-16">工时</th>
-                    <th className="h-12 px-4 text-left align-middle w-16">状态</th>
-                    <th className="h-12 px-4 text-left align-middle w-20">操作</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-          </table>
-        </div>
-      </div>
-
       <Card>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table className="table-fixed w-full">
-              <TableHeader className="sr-only">
-                <TableRow>
+            <Table>
+              <TableHeader className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+                <TableRow className="border-b">
                   {showEmployeesOnly ? (
                     <>
-                      <TableHead className="w-96">员工</TableHead>
-                      <TableHead className="w-32">部门</TableHead>
-                      <TableHead className="w-32">职位</TableHead>
-                      <TableHead className="w-24">操作</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">员工</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">部门</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">职位</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">操作</TableHead>
                     </>
                   ) : (
                     <>
-                      <TableHead className="w-64">员工</TableHead>
-                      <TableHead className="w-24">部门</TableHead>
-                      <TableHead className="w-24">日期</TableHead>
-                      <TableHead className="w-24">上班时间</TableHead>
-                      <TableHead className="w-24">下班时间</TableHead>
-                      <TableHead className="w-16">工时</TableHead>
-                      <TableHead className="w-16">状态</TableHead>
-                      <TableHead className="w-20">操作</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">员工</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">部门</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">日期</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">上班时间</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">下班时间</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">工时</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">状态</TableHead>
+                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">操作</TableHead>
                     </>
                   )}
                 </TableRow>
