@@ -48,7 +48,7 @@ export default function MobilePage() {
 
   // Set current employee if authenticated
   useEffect(() => {
-    if (authEmployee && !currentEmployee) {
+    if (authEmployee) {
       setCurrentEmployee(authEmployee);
     }
   }, [authEmployee]);
@@ -214,13 +214,13 @@ export default function MobilePage() {
             <div className="flex items-center space-x-4">
               <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
                 <span className="text-white text-xl font-bold">
-                  {currentEmployee.name.charAt(0)}
+                  {currentEmployee?.name?.charAt(0) || "?"}
                 </span>
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">{currentEmployee.name}</h2>
-                <p className="text-slate-600">{currentEmployee.department}</p>
-                <p className="text-sm text-slate-500">编号: {currentEmployee.employeeId}</p>
+                <h2 className="text-lg font-semibold text-slate-900">{currentEmployee?.name || "加载中..."}</h2>
+                <p className="text-slate-600">{currentEmployee?.department || ""}</p>
+                <p className="text-sm text-slate-500">编号: {currentEmployee?.employeeId || ""}</p>
               </div>
             </div>
           </div>
