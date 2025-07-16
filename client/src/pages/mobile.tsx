@@ -190,25 +190,17 @@ export default function MobilePage() {
         {/* Employee Info Card */}
         {selectedEmployee && (
           <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6 mb-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
-                  <span className="text-white text-xl font-bold">
-                    {selectedEmployee.name.charAt(0)}
-                  </span>
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-slate-900">{selectedEmployee.name}</h2>
-                  <p className="text-slate-600">{selectedEmployee.department}</p>
-                  <p className="text-sm text-slate-500">编号: {selectedEmployee.employeeId}</p>
-                </div>
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <span className="text-white text-xl font-bold">
+                  {selectedEmployee.name.charAt(0)}
+                </span>
               </div>
-              <button
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-medium text-slate-700 transition-colors"
-                onClick={() => setSelectedEmployeeId("")}
-              >
-                切换
-              </button>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">{selectedEmployee.name}</h2>
+                <p className="text-slate-600">{selectedEmployee.department}</p>
+                <p className="text-sm text-slate-500">编号: {selectedEmployee.employeeId}</p>
+              </div>
             </div>
           </div>
         )}
