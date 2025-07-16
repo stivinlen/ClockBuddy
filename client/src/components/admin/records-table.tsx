@@ -191,19 +191,19 @@ export default function RecordsTable({
     <>
       <Card>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader className="sticky top-0 z-10 bg-white border-b shadow-sm">
+          <div className="relative overflow-auto max-h-[calc(100vh-300px)]">
+            <Table className="relative">
+              <TableHeader className="sticky top-0 z-10 bg-white shadow-sm">
                 <TableRow>
-                  <TableHead className="bg-white">员工</TableHead>
-                  <TableHead className="bg-white">部门</TableHead>
-                  {!showEmployeesOnly && <TableHead className="bg-white">日期</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white">上班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white">下班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white">工时</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white">状态</TableHead>}
-                  {showEmployeesOnly && <TableHead className="bg-white">职位</TableHead>}
-                  <TableHead className="bg-white">操作</TableHead>
+                  <TableHead className="bg-white font-semibold text-slate-700 border-b">员工</TableHead>
+                  <TableHead className="bg-white font-semibold text-slate-700 border-b">部门</TableHead>
+                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">日期</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">上班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">下班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">工时</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">状态</TableHead>}
+                  {showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">职位</TableHead>}
+                  <TableHead className="bg-white font-semibold text-slate-700 border-b">操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
