@@ -16,6 +16,9 @@ export interface IStorage {
   updateEmployee(id: number, employee: Partial<InsertEmployee>): Promise<Employee>;
   deleteEmployee(id: number): Promise<boolean>;
   
+  // Employee authentication methods
+  authenticateEmployee(employeeId: string, password: string): Promise<Employee | undefined>;
+  
   // Attendance methods
   getAttendanceRecord(id: number): Promise<AttendanceRecord | undefined>;
   getAttendanceRecordsByEmployeeId(employeeId: number): Promise<AttendanceRecord[]>;
@@ -87,6 +90,18 @@ export class DatabaseStorage implements IStorage {
   async deleteEmployee(id: number): Promise<boolean> {
     const result = await db.delete(employees).where(eq(employees.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  async authenticateEmployee(employeeId: string, password: string): Promise<Employee | undefined> {
+    const [employee] = await db
+      .select()
+      .from(employees)
+      .where(eq(employees.employeeId, employeeId));
+    
+    if (employee && employee.password === password) {
+      return employee;
+    }
+    return undefined;
   }
 
   async getAttendanceRecord(id: number): Promise<AttendanceRecord | undefined> {

@@ -15,6 +15,7 @@ export const employees = pgTable("employees", {
   employeeId: varchar("employee_id", { length: 50 }).notNull().unique(),
   department: varchar("department", { length: 100 }).notNull(),
   position: varchar("position", { length: 100 }),
+  password: text("password").notNull().default("123456"), // 默认密码
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -48,6 +49,12 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertEmployeeSchema = createInsertSchema(employees).omit({
   id: true,
   createdAt: true,
+});
+
+// 员工登录schema
+export const employeeLoginSchema = z.object({
+  employeeId: z.string().min(1, "员工编号不能为空"),
+  password: z.string().min(1, "密码不能为空"),
 });
 
 export const insertAttendanceRecordSchema = createInsertSchema(attendanceRecords).omit({

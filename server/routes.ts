@@ -1,10 +1,53 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertEmployeeSchema, insertAttendanceRecordSchema } from "@shared/schema";
+import { insertEmployeeSchema, insertAttendanceRecordSchema, employeeLoginSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Employee authentication routes
+  app.post("/api/employee/login", async (req, res) => {
+    try {
+      const { employeeId, password } = employeeLoginSchema.parse(req.body);
+      const employee = await storage.authenticateEmployee(employeeId, password);
+      
+      if (!employee) {
+        return res.status(401).json({ message: "员工编号或密码错误" });
+      }
+      
+      // 在session中存储员工信息
+      req.session.employeeId = employee.id;
+      req.session.employee = employee;
+      
+      // 返回员工信息（不包含密码）
+      const { password: _, ...employeeWithoutPassword } = employee;
+      res.json(employeeWithoutPassword);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "输入数据无效", errors: error.errors });
+      }
+      res.status(500).json({ message: "登录失败" });
+    }
+  });
+
+  app.post("/api/employee/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "退出登录失败" });
+      }
+      res.json({ message: "退出成功" });
+    });
+  });
+
+  app.get("/api/employee/current", (req, res) => {
+    if (!req.session.employee) {
+      return res.status(401).json({ message: "未登录" });
+    }
+    
+    const { password: _, ...employeeWithoutPassword } = req.session.employee;
+    res.json(employeeWithoutPassword);
+  });
+
   // Employee routes
   app.get("/api/employees", async (req, res) => {
     try {

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Clock, Settings, LogIn, LogOut, User } from "lucide-react";
 import { Link } from "wouter";
+import EmployeeLogin from "@/components/mobile/employee-login";
 
 interface Employee {
   id: number;
@@ -27,7 +28,7 @@ interface AttendanceRecord {
 
 export default function MobilePage() {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
+  const [currentEmployee, setCurrentEmployee] = useState<Employee | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -39,25 +40,27 @@ export default function MobilePage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Fetch employees
-  const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
-    queryKey: ["/api/employees"],
+  // Check if employee is logged in
+  const { data: authEmployee, isLoading: checkingAuth } = useQuery<Employee>({
+    queryKey: ["/api/employee/current"],
+    retry: false,
   });
 
-  // Fetch selected employee
-  const { data: selectedEmployee } = useQuery<Employee>({
-    queryKey: ["/api/employees/by-employee-id", selectedEmployeeId],
-    enabled: !!selectedEmployeeId,
-  });
+  // Set current employee if authenticated
+  useEffect(() => {
+    if (authEmployee && !currentEmployee) {
+      setCurrentEmployee(authEmployee);
+    }
+  }, [authEmployee]);
 
   // Fetch today's attendance record
   const { data: todayRecord } = useQuery<AttendanceRecord>({
-    queryKey: ["/api/attendance/today", selectedEmployee?.id],
-    enabled: !!selectedEmployee?.id,
+    queryKey: ["/api/attendance/today", currentEmployee?.id],
+    enabled: !!currentEmployee?.id,
   });
 
   const clockInMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/attendance/clock-in", { employeeId: selectedEmployee?.id }),
+    mutationFn: () => apiRequest("POST", "/api/attendance/clock-in", { employeeId: currentEmployee?.id }),
     onSuccess: () => {
       toast({
         title: "上班打卡成功！",
@@ -77,7 +80,7 @@ export default function MobilePage() {
   });
 
   const clockOutMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/attendance/clock-out", { employeeId: selectedEmployee?.id }),
+    mutationFn: () => apiRequest("POST", "/api/attendance/clock-out", { employeeId: currentEmployee?.id }),
     onSuccess: () => {
       toast({
         title: "下班打卡成功！",
@@ -95,6 +98,34 @@ export default function MobilePage() {
       });
     },
   });
+
+  const logoutMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/employee/logout", {}),
+    onSuccess: () => {
+      setCurrentEmployee(null);
+      queryClient.clear();
+      toast({
+        title: "已退出登录",
+        description: "感谢您的使用",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "退出失败",
+        description: error.message || "请重试",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleLoginSuccess = (employee: Employee) => {
+    setCurrentEmployee(employee);
+    queryClient.invalidateQueries({ queryKey: ["/api/employee/current"] });
+  };
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
 
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString('zh-CN', { 
@@ -136,6 +167,22 @@ export default function MobilePage() {
     return "今日未打卡";
   };
 
+  // Show login screen if not authenticated
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-slate-600">检查登录状态...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentEmployee) {
+    return <EmployeeLogin onLoginSuccess={handleLoginSuccess} />;
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
       {/* iOS Style Header */}
@@ -147,65 +194,39 @@ export default function MobilePage() {
             </div>
             <h1 className="text-xl font-semibold text-slate-900">打卡助手</h1>
           </div>
-          <Link href="/admin">
-            <Button variant="ghost" size="sm" className="rounded-full">
-              <Settings className="text-slate-600" size={20} />
+          <div className="flex items-center space-x-2">
+            <Link href="/admin">
+              <Button variant="ghost" size="sm" className="rounded-full">
+                <Settings className="text-slate-600" size={20} />
+              </Button>
+            </Link>
+            <Button variant="ghost" size="sm" className="rounded-full" onClick={handleLogout}>
+              <LogOut className="text-slate-600" size={20} />
             </Button>
-          </Link>
+          </div>
         </div>
       </header>
 
       <main className="px-6 py-8 max-w-md mx-auto">
-        {/* Employee Selection */}
-        {!selectedEmployeeId && (
-          <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6 mb-8">
-            <h2 className="text-lg font-semibold text-slate-900 mb-6 text-center">选择员工身份</h2>
-            {loadingEmployees ? (
-              <div className="text-center py-8">
-                <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-slate-600">加载中...</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {employees.map((employee) => (
-                  <button
-                    key={employee.id}
-                    className="w-full bg-white/80 hover:bg-white/90 rounded-xl p-4 transition-all duration-200 shadow-sm border border-slate-200/50 text-left flex items-center space-x-3 active:scale-95"
-                    onClick={() => setSelectedEmployeeId(employee.employeeId)}
-                  >
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-                      <span className="text-white font-semibold">{employee.name.charAt(0)}</span>
-                    </div>
-                    <div>
-                      <div className="font-medium text-slate-900">{employee.name}</div>
-                      <div className="text-sm text-slate-500">{employee.department} · {employee.employeeId}</div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
         {/* Employee Info Card */}
-        {selectedEmployee && (
+        {currentEmployee && (
           <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6 mb-8">
             <div className="flex items-center space-x-4">
               <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
                 <span className="text-white text-xl font-bold">
-                  {selectedEmployee.name.charAt(0)}
+                  {currentEmployee.name.charAt(0)}
                 </span>
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">{selectedEmployee.name}</h2>
-                <p className="text-slate-600">{selectedEmployee.department}</p>
-                <p className="text-sm text-slate-500">编号: {selectedEmployee.employeeId}</p>
+                <h2 className="text-lg font-semibold text-slate-900">{currentEmployee.name}</h2>
+                <p className="text-slate-600">{currentEmployee.department}</p>
+                <p className="text-sm text-slate-500">编号: {currentEmployee.employeeId}</p>
               </div>
             </div>
           </div>
         )}
 
-        {selectedEmployee && (
+        {currentEmployee && (
           <>
             {/* Current Time Display */}
             <div className="text-center mb-8">
