@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Edit, Trash2, User } from "lucide-react";
+import EmployeeModal from "./employee-modal";
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -48,6 +50,18 @@ export default function RecordsTable({
 }: RecordsTableProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+
+  const handleEditEmployee = (employee: Employee) => {
+    setEditingEmployee(employee);
+    setIsEditModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsEditModalOpen(false);
+    setEditingEmployee(null);
+  };
 
   const { data: records = [], isLoading } = useQuery<AttendanceRecordWithEmployee[]>({
     queryKey: ["/api/attendance"],
@@ -171,115 +185,128 @@ export default function RecordsTable({
   }
 
   return (
-    <Card>
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>员工</TableHead>
-                <TableHead>部门</TableHead>
-                {!showEmployeesOnly && <TableHead>日期</TableHead>}
-                {!showEmployeesOnly && <TableHead>上班时间</TableHead>}
-                {!showEmployeesOnly && <TableHead>下班时间</TableHead>}
-                {!showEmployeesOnly && <TableHead>工时</TableHead>}
-                {!showEmployeesOnly && <TableHead>状态</TableHead>}
-                {showEmployeesOnly && <TableHead>职位</TableHead>}
-                <TableHead>操作</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {showEmployeesOnly ? (
-                filteredEmployees.map((employee) => (
-                  <TableRow key={employee.id}>
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(employee.name)} rounded-full flex items-center justify-center`}>
-                          <span className="text-white text-sm font-medium">
-                            {getInitials(employee.name)}
-                          </span>
+    <>
+      <Card>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>员工</TableHead>
+                  <TableHead>部门</TableHead>
+                  {!showEmployeesOnly && <TableHead>日期</TableHead>}
+                  {!showEmployeesOnly && <TableHead>上班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead>下班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead>工时</TableHead>}
+                  {!showEmployeesOnly && <TableHead>状态</TableHead>}
+                  {showEmployeesOnly && <TableHead>职位</TableHead>}
+                  <TableHead>操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {showEmployeesOnly ? (
+                  filteredEmployees.map((employee) => (
+                    <TableRow key={employee.id}>
+                      <TableCell>
+                        <div className="flex items-center space-x-3">
+                          <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(employee.name)} rounded-full flex items-center justify-center`}>
+                            <span className="text-white text-sm font-medium">
+                              {getInitials(employee.name)}
+                            </span>
+                          </div>
+                          <div>
+                            <div className="font-medium text-slate-800">{employee.name}</div>
+                            <div className="text-sm text-slate-500">{employee.employeeId}</div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="font-medium text-slate-800">{employee.name}</div>
-                          <div className="text-sm text-slate-500">{employee.employeeId}</div>
+                      </TableCell>
+                      <TableCell className="text-sm text-slate-700">{employee.department}</TableCell>
+                      <TableCell className="text-sm text-slate-700">{employee.position || "--"}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => handleEditEmployee(employee)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => deleteEmployeeMutation.mutate(employee.id)}
+                            disabled={deleteEmployeeMutation.isPending}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-700">{employee.department}</TableCell>
-                    <TableCell className="text-sm text-slate-700">{employee.position || "--"}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          onClick={() => deleteEmployeeMutation.mutate(employee.id)}
-                          disabled={deleteEmployeeMutation.isPending}
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                filteredRecords.map((record) => (
-                  <TableRow key={record.id}>
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(record.employee.name)} rounded-full flex items-center justify-center`}>
-                          <span className="text-white text-sm font-medium">
-                            {getInitials(record.employee.name)}
-                          </span>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  filteredRecords.map((record) => (
+                    <TableRow key={record.id}>
+                      <TableCell>
+                        <div className="flex items-center space-x-3">
+                          <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(record.employee.name)} rounded-full flex items-center justify-center`}>
+                            <span className="text-white text-sm font-medium">
+                              {getInitials(record.employee.name)}
+                            </span>
+                          </div>
+                          <div>
+                            <div className="font-medium text-slate-800">{record.employee.name}</div>
+                            <div className="text-sm text-slate-500">{record.employee.employeeId}</div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="font-medium text-slate-800">{record.employee.name}</div>
-                          <div className="text-sm text-slate-500">{record.employee.employeeId}</div>
+                      </TableCell>
+                      <TableCell className="text-sm text-slate-700">{record.employee.department}</TableCell>
+                      <TableCell className="text-sm text-slate-700">{formatDate(record.date)}</TableCell>
+                      <TableCell className="text-sm text-slate-700">{formatTime(record.clockIn)}</TableCell>
+                      <TableCell className="text-sm text-slate-700">{formatTime(record.clockOut)}</TableCell>
+                      <TableCell className="text-sm text-slate-700">{formatWorkHours(record.workHours)}</TableCell>
+                      <TableCell>{getStatusBadge(record.status)}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Button variant="ghost" size="sm">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => deleteRecordMutation.mutate(record.id)}
+                            disabled={deleteRecordMutation.isPending}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-700">{record.employee.department}</TableCell>
-                    <TableCell className="text-sm text-slate-700">{formatDate(record.date)}</TableCell>
-                    <TableCell className="text-sm text-slate-700">{formatTime(record.clockIn)}</TableCell>
-                    <TableCell className="text-sm text-slate-700">{formatTime(record.clockOut)}</TableCell>
-                    <TableCell className="text-sm text-slate-700">{formatWorkHours(record.workHours)}</TableCell>
-                    <TableCell>{getStatusBadge(record.status)}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          onClick={() => deleteRecordMutation.mutate(record.id)}
-                          disabled={deleteRecordMutation.isPending}
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
 
-        {/* Pagination */}
-        <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between">
-          <div className="text-sm text-slate-600">
-            显示 1-{showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条，共 {showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条记录
+          {/* Pagination */}
+          <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between">
+            <div className="text-sm text-slate-600">
+              显示 1-{showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条，共 {showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条记录
+            </div>
+            <div className="flex items-center space-x-2">
+              <Button variant="outline" size="sm" disabled>上一页</Button>
+              <Button variant="default" size="sm">1</Button>
+              <Button variant="outline" size="sm" disabled>下一页</Button>
+            </div>
           </div>
-          <div className="flex items-center space-x-2">
-            <Button variant="outline" size="sm" disabled>上一页</Button>
-            <Button variant="default" size="sm">1</Button>
-            <Button variant="outline" size="sm" disabled>下一页</Button>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+      
+      {/* Employee Edit Modal */}
+      <EmployeeModal
+        isOpen={isEditModalOpen}
+        onClose={handleCloseModal}
+        employee={editingEmployee}
+      />
+    </>
   );
 }
