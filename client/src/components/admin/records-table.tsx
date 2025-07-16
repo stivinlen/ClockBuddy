@@ -191,19 +191,19 @@ export default function RecordsTable({
     <>
       <Card>
         <CardContent className="p-0">
-          <div className="relative overflow-auto max-h-[calc(100vh-300px)]">
-            <Table className="relative">
-              <TableHeader className="sticky top-0 z-10 bg-white shadow-sm">
-                <TableRow>
-                  <TableHead className="bg-white font-semibold text-slate-700 border-b">员工</TableHead>
-                  <TableHead className="bg-white font-semibold text-slate-700 border-b">部门</TableHead>
-                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">日期</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">上班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">下班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">工时</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">状态</TableHead>}
-                  {showEmployeesOnly && <TableHead className="bg-white font-semibold text-slate-700 border-b">职位</TableHead>}
-                  <TableHead className="bg-white font-semibold text-slate-700 border-b">操作</TableHead>
+          <div className="overflow-auto">
+            <Table>
+              <TableHeader className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+                <TableRow className="border-b">
+                  <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">员工</TableHead>
+                  <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">部门</TableHead>
+                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">日期</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">上班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">下班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">工时</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">状态</TableHead>}
+                  {showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">职位</TableHead>}
+                  <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
