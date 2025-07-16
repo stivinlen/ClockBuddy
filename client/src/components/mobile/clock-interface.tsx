@@ -71,6 +71,7 @@ export default function ClockInterface({
         description: "祝您工作愉快",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/attendance/today"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats/today"] });
     },
     onError: (error: any) => {
@@ -90,6 +91,7 @@ export default function ClockInterface({
         description: "辛苦了，注意休息",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/attendance/today"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats/today"] });
     },
     onError: (error: any) => {
