@@ -1,0 +1,285 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Edit, Trash2, User } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+interface Employee {
+  id: number;
+  name: string;
+  employeeId: string;
+  department: string;
+  position?: string;
+}
+
+interface AttendanceRecordWithEmployee {
+  id: number;
+  employeeId: number;
+  date: string;
+  clockIn?: string;
+  clockOut?: string;
+  status: string;
+  workHours?: number;
+  employee: Employee;
+}
+
+interface RecordsTableProps {
+  searchTerm: string;
+  selectedDepartment: string;
+  selectedDate: string;
+  showEmployeesOnly?: boolean;
+}
+
+export default function RecordsTable({
+  searchTerm,
+  selectedDepartment,
+  selectedDate,
+  showEmployeesOnly = false,
+}: RecordsTableProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: records = [], isLoading } = useQuery<AttendanceRecordWithEmployee[]>({
+    queryKey: ["/api/attendance"],
+    enabled: !showEmployeesOnly,
+  });
+
+  const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+    enabled: showEmployeesOnly,
+  });
+
+  const deleteRecordMutation = useMutation({
+    mutationFn: (id: number) => apiRequest("DELETE", `/api/attendance/${id}`),
+    onSuccess: () => {
+      toast({
+        title: "记录已删除",
+        description: "打卡记录删除成功",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance"] });
+    },
+    onError: () => {
+      toast({
+        title: "删除失败",
+        description: "请重试",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteEmployeeMutation = useMutation({
+    mutationFn: (id: number) => apiRequest("DELETE", `/api/employees/${id}`),
+    onSuccess: () => {
+      toast({
+        title: "员工已删除",
+        description: "员工信息删除成功",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+    },
+    onError: () => {
+      toast({
+        title: "删除失败",
+        description: "请重试",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredRecords = records.filter((record) => {
+    const matchesSearch = record.employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         record.employee.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesDepartment = !selectedDepartment || record.employee.department === selectedDepartment;
+    const matchesDate = !selectedDate || new Date(record.date).toDateString() === new Date(selectedDate).toDateString();
+    
+    return matchesSearch && matchesDepartment && matchesDate;
+  });
+
+  const filteredEmployees = employees.filter((employee) => {
+    const matchesSearch = employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         employee.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesDepartment = !selectedDepartment || employee.department === selectedDepartment;
+    
+    return matchesSearch && matchesDepartment;
+  });
+
+  const formatTime = (dateTime?: string) => {
+    if (!dateTime) return "--:--:--";
+    return new Date(dateTime).toLocaleTimeString('zh-CN', { hour12: false });
+  };
+
+  const formatDate = (dateTime: string) => {
+    return new Date(dateTime).toLocaleDateString('zh-CN');
+  };
+
+  const formatWorkHours = (minutes?: number) => {
+    if (!minutes) return "--";
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours}.${Math.round(mins / 6)}h`;
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "normal":
+        return <Badge variant="default" className="bg-green-100 text-green-800">正常</Badge>;
+      case "late":
+        return <Badge variant="destructive">迟到</Badge>;
+      case "early":
+        return <Badge variant="secondary">早退</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const getInitials = (name: string) => {
+    return name.charAt(0);
+  };
+
+  const getAvatarColor = (name: string) => {
+    const colors = [
+      "from-blue-500 to-indigo-600",
+      "from-green-500 to-emerald-600",
+      "from-purple-500 to-pink-600",
+      "from-orange-500 to-red-600",
+      "from-cyan-500 to-blue-600",
+    ];
+    const index = name.charCodeAt(0) % colors.length;
+    return colors[index];
+  };
+
+  if (isLoading || loadingEmployees) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="text-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-slate-600">加载中...</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>员工</TableHead>
+                <TableHead>部门</TableHead>
+                {!showEmployeesOnly && <TableHead>日期</TableHead>}
+                {!showEmployeesOnly && <TableHead>上班时间</TableHead>}
+                {!showEmployeesOnly && <TableHead>下班时间</TableHead>}
+                {!showEmployeesOnly && <TableHead>工时</TableHead>}
+                {!showEmployeesOnly && <TableHead>状态</TableHead>}
+                {showEmployeesOnly && <TableHead>职位</TableHead>}
+                <TableHead>操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {showEmployeesOnly ? (
+                filteredEmployees.map((employee) => (
+                  <TableRow key={employee.id}>
+                    <TableCell>
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(employee.name)} rounded-full flex items-center justify-center`}>
+                          <span className="text-white text-sm font-medium">
+                            {getInitials(employee.name)}
+                          </span>
+                        </div>
+                        <div>
+                          <div className="font-medium text-slate-800">{employee.name}</div>
+                          <div className="text-sm text-slate-500">{employee.employeeId}</div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-700">{employee.department}</TableCell>
+                    <TableCell className="text-sm text-slate-700">{employee.position || "--"}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-2">
+                        <Button variant="ghost" size="sm">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => deleteEmployeeMutation.mutate(employee.id)}
+                          disabled={deleteEmployeeMutation.isPending}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                filteredRecords.map((record) => (
+                  <TableRow key={record.id}>
+                    <TableCell>
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(record.employee.name)} rounded-full flex items-center justify-center`}>
+                          <span className="text-white text-sm font-medium">
+                            {getInitials(record.employee.name)}
+                          </span>
+                        </div>
+                        <div>
+                          <div className="font-medium text-slate-800">{record.employee.name}</div>
+                          <div className="text-sm text-slate-500">{record.employee.employeeId}</div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-700">{record.employee.department}</TableCell>
+                    <TableCell className="text-sm text-slate-700">{formatDate(record.date)}</TableCell>
+                    <TableCell className="text-sm text-slate-700">{formatTime(record.clockIn)}</TableCell>
+                    <TableCell className="text-sm text-slate-700">{formatTime(record.clockOut)}</TableCell>
+                    <TableCell className="text-sm text-slate-700">{formatWorkHours(record.workHours)}</TableCell>
+                    <TableCell>{getStatusBadge(record.status)}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-2">
+                        <Button variant="ghost" size="sm">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => deleteRecordMutation.mutate(record.id)}
+                          disabled={deleteRecordMutation.isPending}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        {/* Pagination */}
+        <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between">
+          <div className="text-sm text-slate-600">
+            显示 1-{showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条，共 {showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条记录
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button variant="outline" size="sm" disabled>上一页</Button>
+            <Button variant="default" size="sm">1</Button>
+            <Button variant="outline" size="sm" disabled>下一页</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
