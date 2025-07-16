@@ -191,26 +191,28 @@ export default function RecordsTable({
     <>
       {/* Sticky Header */}
       <div className="sticky top-0 z-50 bg-white border-b shadow-sm">
-        <div className="px-6 py-3">
-          {showEmployeesOnly ? (
-            <div className="grid grid-cols-4 gap-4 text-sm font-medium text-slate-700">
-              <div>员工</div>
-              <div>部门</div>
-              <div>职位</div>
-              <div>操作</div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-7 gap-4 text-sm font-medium text-slate-700">
-              <div>员工</div>
-              <div>部门</div>
-              <div>日期</div>
-              <div>上班时间</div>
-              <div>下班时间</div>
-              <div>工时</div>
-              <div>状态</div>
-              <div>操作</div>
-            </div>
-          )}
+        <div className="overflow-x-auto">
+          <div className="min-w-full">
+            {showEmployeesOnly ? (
+              <div className="flex text-sm font-medium text-slate-700 px-4 py-3">
+                <div className="flex items-center w-64 px-2">员工</div>
+                <div className="flex items-center w-32 px-2">部门</div>
+                <div className="flex items-center w-32 px-2">职位</div>
+                <div className="flex items-center w-24 px-2">操作</div>
+              </div>
+            ) : (
+              <div className="flex text-sm font-medium text-slate-700 px-4 py-3">
+                <div className="flex items-center w-64 px-2">员工</div>
+                <div className="flex items-center w-32 px-2">部门</div>
+                <div className="flex items-center w-32 px-2">日期</div>
+                <div className="flex items-center w-32 px-2">上班时间</div>
+                <div className="flex items-center w-32 px-2">下班时间</div>
+                <div className="flex items-center w-24 px-2">工时</div>
+                <div className="flex items-center w-24 px-2">状态</div>
+                <div className="flex items-center w-24 px-2">操作</div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -235,7 +237,7 @@ export default function RecordsTable({
                 {showEmployeesOnly ? (
                   filteredEmployees.map((employee) => (
                     <TableRow key={employee.id}>
-                      <TableCell>
+                      <TableCell className="w-64 px-2">
                         <div className="flex items-center space-x-3">
                           <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(employee.name)} rounded-full flex items-center justify-center`}>
                             <span className="text-white text-sm font-medium">
@@ -248,9 +250,9 @@ export default function RecordsTable({
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-sm text-slate-700">{employee.department}</TableCell>
-                      <TableCell className="text-sm text-slate-700">{employee.position || "--"}</TableCell>
-                      <TableCell>
+                      <TableCell className="w-32 px-2 text-sm text-slate-700">{employee.department}</TableCell>
+                      <TableCell className="w-32 px-2 text-sm text-slate-700">{employee.position || "--"}</TableCell>
+                      <TableCell className="w-24 px-2">
                         <div className="flex items-center space-x-2">
                           <Button 
                             variant="ghost" 
@@ -274,7 +276,7 @@ export default function RecordsTable({
                 ) : (
                   filteredRecords.map((record) => (
                     <TableRow key={record.id}>
-                      <TableCell>
+                      <TableCell className="w-64 px-2">
                         <div className="flex items-center space-x-3">
                           <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(record.employee.name)} rounded-full flex items-center justify-center`}>
                             <span className="text-white text-sm font-medium">
@@ -287,13 +289,13 @@ export default function RecordsTable({
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-sm text-slate-700">{record.employee.department}</TableCell>
-                      <TableCell className="text-sm text-slate-700">{formatDate(record.date)}</TableCell>
-                      <TableCell className="text-sm text-slate-700">{formatTime(record.clockIn)}</TableCell>
-                      <TableCell className="text-sm text-slate-700">{formatTime(record.clockOut)}</TableCell>
-                      <TableCell className="text-sm text-slate-700">{formatWorkHours(record.workHours)}</TableCell>
-                      <TableCell>{getStatusBadge(record.status)}</TableCell>
-                      <TableCell>
+                      <TableCell className="w-32 px-2 text-sm text-slate-700">{record.employee.department}</TableCell>
+                      <TableCell className="w-32 px-2 text-sm text-slate-700">{formatDate(record.date)}</TableCell>
+                      <TableCell className="w-32 px-2 text-sm text-slate-700">{formatTime(record.clockIn)}</TableCell>
+                      <TableCell className="w-32 px-2 text-sm text-slate-700">{formatTime(record.clockOut)}</TableCell>
+                      <TableCell className="w-24 px-2 text-sm text-slate-700">{formatWorkHours(record.workHours)}</TableCell>
+                      <TableCell className="w-24 px-2">{getStatusBadge(record.status)}</TableCell>
+                      <TableCell className="w-24 px-2">
                         <div className="flex items-center space-x-2">
                           <Button variant="ghost" size="sm">
                             <Edit className="h-4 w-4" />
