@@ -2,19 +2,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Trash2, User } from "lucide-react";
 import EmployeeModal from "./employee-modal";
 import { useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, Button, Space, Avatar, Tag } from "antd";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import type { ColumnsType } from "antd/es/table";
 
 interface Employee {
   id: number;
@@ -187,130 +180,180 @@ export default function RecordsTable({
     );
   }
 
+  // Employee columns for Ant Design Table
+  const employeeColumns: ColumnsType<Employee> = [
+    {
+      title: '员工',
+      dataIndex: 'name',
+      key: 'name',
+      width: 300,
+      render: (name: string, record: Employee) => (
+        <div className="flex items-center space-x-3">
+          <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(name)} rounded-full flex items-center justify-center`}>
+            <span className="text-white text-sm font-medium">
+              {getInitials(name)}
+            </span>
+          </div>
+          <div>
+            <div className="font-medium text-slate-800">{name}</div>
+            <div className="text-sm text-slate-500">{record.employeeId}</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: '部门',
+      dataIndex: 'department',
+      key: 'department',
+      width: 120,
+    },
+    {
+      title: '职位',
+      dataIndex: 'position',
+      key: 'position',
+      width: 120,
+      render: (position: string) => position || '--',
+    },
+    {
+      title: '操作',
+      key: 'action',
+      width: 100,
+      render: (_, record: Employee) => (
+        <Space size="small">
+          <Button
+            type="text"
+            icon={<EditOutlined />}
+            onClick={() => handleEditEmployee(record)}
+          />
+          <Button
+            type="text"
+            icon={<DeleteOutlined />}
+            danger
+            onClick={() => deleteEmployeeMutation.mutate(record.id)}
+            loading={deleteEmployeeMutation.isPending}
+          />
+        </Space>
+      ),
+    },
+  ];
+
+  // Attendance records columns for Ant Design Table
+  const recordColumns: ColumnsType<AttendanceRecordWithEmployee> = [
+    {
+      title: '员工',
+      dataIndex: ['employee', 'name'],
+      key: 'employee',
+      width: 250,
+      render: (name: string, record: AttendanceRecordWithEmployee) => (
+        <div className="flex items-center space-x-3">
+          <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(name)} rounded-full flex items-center justify-center`}>
+            <span className="text-white text-sm font-medium">
+              {getInitials(name)}
+            </span>
+          </div>
+          <div>
+            <div className="font-medium text-slate-800">{name}</div>
+            <div className="text-sm text-slate-500">{record.employee.employeeId}</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: '部门',
+      dataIndex: ['employee', 'department'],
+      key: 'department',
+      width: 100,
+    },
+    {
+      title: '日期',
+      dataIndex: 'date',
+      key: 'date',
+      width: 100,
+      render: (date: string) => formatDate(date),
+    },
+    {
+      title: '上班时间',
+      dataIndex: 'clockIn',
+      key: 'clockIn',
+      width: 100,
+      render: (clockIn: string) => formatTime(clockIn),
+    },
+    {
+      title: '下班时间',
+      dataIndex: 'clockOut',
+      key: 'clockOut',
+      width: 100,
+      render: (clockOut: string) => formatTime(clockOut),
+    },
+    {
+      title: '工时',
+      dataIndex: 'workHours',
+      key: 'workHours',
+      width: 80,
+      render: (workHours: number) => formatWorkHours(workHours),
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      width: 80,
+      render: (status: string) => getStatusTag(status),
+    },
+    {
+      title: '操作',
+      key: 'action',
+      width: 100,
+      render: (_, record: AttendanceRecordWithEmployee) => (
+        <Space size="small">
+          <Button
+            type="text"
+            icon={<EditOutlined />}
+          />
+          <Button
+            type="text"
+            icon={<DeleteOutlined />}
+            danger
+            onClick={() => deleteRecordMutation.mutate(record.id)}
+            loading={deleteRecordMutation.isPending}
+          />
+        </Space>
+      ),
+    },
+  ];
+
+  // Convert Badge to Tag for Ant Design
+  const getStatusTag = (status: string) => {
+    switch (status) {
+      case "正常":
+        return <Tag color="success">正常</Tag>;
+      case "迟到":
+        return <Tag color="warning">迟到</Tag>;
+      case "早退":
+        return <Tag color="error">早退</Tag>;
+      case "缺勤":
+        return <Tag color="error">缺勤</Tag>;
+      default:
+        return <Tag>{status}</Tag>;
+    }
+  };
+
   return (
     <>
       <Card>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-                <TableRow className="border-b">
-                  {showEmployeesOnly ? (
-                    <>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">员工</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">部门</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">职位</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">操作</TableHead>
-                    </>
-                  ) : (
-                    <>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">员工</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">部门</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">日期</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">上班时间</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">下班时间</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">工时</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">状态</TableHead>
-                      <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">操作</TableHead>
-                    </>
-                  )}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {showEmployeesOnly ? (
-                  filteredEmployees.map((employee) => (
-                    <TableRow key={employee.id}>
-                      <TableCell className="px-4">
-                        <div className="flex items-center space-x-3">
-                          <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(employee.name)} rounded-full flex items-center justify-center`}>
-                            <span className="text-white text-sm font-medium">
-                              {getInitials(employee.name)}
-                            </span>
-                          </div>
-                          <div>
-                            <div className="font-medium text-slate-800">{employee.name}</div>
-                            <div className="text-sm text-slate-500">{employee.employeeId}</div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="px-4 text-sm text-slate-700">{employee.department}</TableCell>
-                      <TableCell className="px-4 text-sm text-slate-700">{employee.position || "--"}</TableCell>
-                      <TableCell className="px-4">
-                        <div className="flex items-center space-x-2">
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
-                            onClick={() => handleEditEmployee(employee)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
-                            onClick={() => deleteEmployeeMutation.mutate(employee.id)}
-                            disabled={deleteEmployeeMutation.isPending}
-                          >
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  filteredRecords.map((record) => (
-                    <TableRow key={record.id}>
-                      <TableCell className="px-4">
-                        <div className="flex items-center space-x-3">
-                          <div className={`w-10 h-10 bg-gradient-to-br ${getAvatarColor(record.employee.name)} rounded-full flex items-center justify-center`}>
-                            <span className="text-white text-sm font-medium">
-                              {getInitials(record.employee.name)}
-                            </span>
-                          </div>
-                          <div>
-                            <div className="font-medium text-slate-800">{record.employee.name}</div>
-                            <div className="text-sm text-slate-500">{record.employee.employeeId}</div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="px-4 text-sm text-slate-700">{record.employee.department}</TableCell>
-                      <TableCell className="px-4 text-sm text-slate-700">{formatDate(record.date)}</TableCell>
-                      <TableCell className="px-4 text-sm text-slate-700">{formatTime(record.clockIn)}</TableCell>
-                      <TableCell className="px-4 text-sm text-slate-700">{formatTime(record.clockOut)}</TableCell>
-                      <TableCell className="px-4 text-sm text-slate-700">{formatWorkHours(record.workHours)}</TableCell>
-                      <TableCell className="px-4">{getStatusBadge(record.status)}</TableCell>
-                      <TableCell className="px-4">
-                        <div className="flex items-center space-x-2">
-                          <Button variant="ghost" size="sm">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm"
-                            onClick={() => deleteRecordMutation.mutate(record.id)}
-                            disabled={deleteRecordMutation.isPending}
-                          >
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Pagination */}
-          <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between">
-            <div className="text-sm text-slate-600">
-              显示 1-{showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条，共 {showEmployeesOnly ? filteredEmployees.length : filteredRecords.length} 条记录
-            </div>
-            <div className="flex items-center space-x-2">
-              <Button variant="outline" size="sm" disabled>上一页</Button>
-              <Button variant="default" size="sm">1</Button>
-              <Button variant="outline" size="sm" disabled>下一页</Button>
-            </div>
-          </div>
+          <Table
+            columns={showEmployeesOnly ? employeeColumns : recordColumns}
+            dataSource={showEmployeesOnly ? filteredEmployees : filteredRecords}
+            rowKey="id"
+            scroll={{ y: 400 }}
+            sticky={{ offsetHeader: 0 }}
+            pagination={{
+              showSizeChanger: false,
+              showQuickJumper: false,
+              showTotal: (total, range) => `显示 ${range[0]}-${range[1]} 条，共 ${total} 条记录`,
+            }}
+            size="middle"
+          />
         </CardContent>
       </Card>
       
