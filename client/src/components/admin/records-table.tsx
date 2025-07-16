@@ -189,21 +189,46 @@ export default function RecordsTable({
 
   return (
     <>
+      {/* Sticky Header */}
+      <div className="sticky top-0 z-50 bg-white border-b shadow-sm">
+        <div className="px-6 py-3">
+          {showEmployeesOnly ? (
+            <div className="grid grid-cols-4 gap-4 text-sm font-medium text-slate-700">
+              <div>员工</div>
+              <div>部门</div>
+              <div>职位</div>
+              <div>操作</div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-7 gap-4 text-sm font-medium text-slate-700">
+              <div>员工</div>
+              <div>部门</div>
+              <div>日期</div>
+              <div>上班时间</div>
+              <div>下班时间</div>
+              <div>工时</div>
+              <div>状态</div>
+              <div>操作</div>
+            </div>
+          )}
+        </div>
+      </div>
+
       <Card>
         <CardContent className="p-0">
-          <div className="overflow-auto">
+          <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-                <TableRow className="border-b">
-                  <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">员工</TableHead>
-                  <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">部门</TableHead>
-                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">日期</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">上班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">下班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">工时</TableHead>}
-                  {!showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">状态</TableHead>}
-                  {showEmployeesOnly && <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">职位</TableHead>}
-                  <TableHead className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">操作</TableHead>
+              <TableHeader className="sr-only">
+                <TableRow>
+                  <TableHead>员工</TableHead>
+                  <TableHead>部门</TableHead>
+                  {!showEmployeesOnly && <TableHead>日期</TableHead>}
+                  {!showEmployeesOnly && <TableHead>上班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead>下班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead>工时</TableHead>}
+                  {!showEmployeesOnly && <TableHead>状态</TableHead>}
+                  {showEmployeesOnly && <TableHead>职位</TableHead>}
+                  <TableHead>操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
