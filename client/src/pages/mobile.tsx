@@ -100,7 +100,10 @@ export default function MobilePage() {
   });
 
   const logoutMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/employee/logout", {}),
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/employee/logout", {});
+      return await response.json();
+    },
     onSuccess: () => {
       setCurrentEmployee(null);
       queryClient.clear();

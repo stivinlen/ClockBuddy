@@ -29,12 +29,15 @@ export default function EmployeeLogin({ onLoginSuccess }: EmployeeLoginProps) {
   });
 
   const loginMutation = useMutation({
-    mutationFn: (data: LoginFormData) => apiRequest("POST", "/api/employee/login", data),
+    mutationFn: async (data: LoginFormData) => {
+      const response = await apiRequest("POST", "/api/employee/login", data);
+      return await response.json();
+    },
     onSuccess: (employee) => {
       console.log("Login response:", employee); // Debug log
       toast({
         title: "登录成功",
-        description: `欢迎，${employee?.name || employee?.username || "用户"}！`,
+        description: `欢迎，${employee?.name || "用户"}！`,
       });
       onLoginSuccess(employee);
     },
