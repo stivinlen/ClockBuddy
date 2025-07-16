@@ -214,12 +214,12 @@ export default function AdminPage() {
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="w-full sm:w-auto"
                     />
-                    <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+                    <Select value={selectedDepartment || "all"} onValueChange={(value) => setSelectedDepartment(value === "all" ? "" : value)}>
                       <SelectTrigger className="w-full sm:w-auto">
                         <SelectValue placeholder="所有部门" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">所有部门</SelectItem>
+                        <SelectItem value="all">所有部门</SelectItem>
                         {departments.map((dept) => (
                           <SelectItem key={dept} value={dept}>{dept}</SelectItem>
                         ))}
