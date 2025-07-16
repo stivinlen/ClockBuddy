@@ -125,11 +125,11 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(attendanceRecords)
-      .leftJoin(employees, eq(attendanceRecords.employeeId, employees.id))
+      .innerJoin(employees, eq(attendanceRecords.employeeId, employees.id))
       .orderBy(desc(attendanceRecords.date))
       .then(rows => rows.map(row => ({
         ...row.attendance_records,
-        employee: row.employees!
+        employee: row.employees
       })));
   }
 

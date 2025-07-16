@@ -110,6 +110,9 @@ export default function RecordsTable({
   });
 
   const filteredRecords = records.filter((record) => {
+    // 检查employee是否存在，避免null引用错误
+    if (!record.employee) return false;
+    
     const matchesSearch = record.employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          record.employee.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesDepartment = !selectedDepartment || record.employee.department === selectedDepartment;
