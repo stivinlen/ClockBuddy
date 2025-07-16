@@ -137,166 +137,199 @@ export default function MobilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <header className="bg-white shadow-sm border-b border-slate-200 px-6 py-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
+      {/* iOS Style Header */}
+      <header className="bg-white/80 backdrop-blur-lg border-b border-slate-200/50 px-6 py-4 sticky top-0 z-10">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-sm">
               <Clock className="text-white" size={16} />
             </div>
-            <h1 className="text-xl font-bold text-slate-800">智能打卡</h1>
+            <h1 className="text-xl font-semibold text-slate-900">打卡助手</h1>
           </div>
           <Link href="/admin">
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="rounded-full">
               <Settings className="text-slate-600" size={20} />
             </Button>
           </Link>
         </div>
       </header>
 
-      <main className="px-6 py-8">
+      <main className="px-6 py-8 max-w-md mx-auto">
         {/* Employee Selection */}
         {!selectedEmployeeId && (
-          <Card className="mb-8">
-            <CardContent className="pt-6">
-              <h2 className="text-lg font-semibold text-slate-800 mb-4">选择员工</h2>
-              {loadingEmployees ? (
-                <div className="text-center py-4">加载中...</div>
-              ) : (
-                <div className="space-y-2">
-                  {employees.map((employee) => (
-                    <Button
-                      key={employee.id}
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => setSelectedEmployeeId(employee.employeeId)}
-                    >
-                      <User className="mr-2" size={16} />
-                      {employee.name} ({employee.employeeId})
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6 mb-8">
+            <h2 className="text-lg font-semibold text-slate-900 mb-6 text-center">选择员工身份</h2>
+            {loadingEmployees ? (
+              <div className="text-center py-8">
+                <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <p className="text-slate-600">加载中...</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {employees.map((employee) => (
+                  <button
+                    key={employee.id}
+                    className="w-full bg-white/80 hover:bg-white/90 rounded-xl p-4 transition-all duration-200 shadow-sm border border-slate-200/50 text-left flex items-center space-x-3 active:scale-95"
+                    onClick={() => setSelectedEmployeeId(employee.employeeId)}
+                  >
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                      <span className="text-white font-semibold">{employee.name.charAt(0)}</span>
+                    </div>
+                    <div>
+                      <div className="font-medium text-slate-900">{employee.name}</div>
+                      <div className="text-sm text-slate-500">{employee.department} · {employee.employeeId}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {/* Employee Info Card */}
         {selectedEmployee && (
-          <Card className="mb-8">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xl font-bold">
-                      {selectedEmployee.name.charAt(0)}
-                    </span>
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-semibold text-slate-800">{selectedEmployee.name}</h2>
-                    <p className="text-slate-600">{selectedEmployee.department}</p>
-                    <p className="text-sm text-slate-500">员工编号: {selectedEmployee.employeeId}</p>
-                  </div>
+          <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6 mb-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+                  <span className="text-white text-xl font-bold">
+                    {selectedEmployee.name.charAt(0)}
+                  </span>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSelectedEmployeeId("")}
-                >
-                  切换
-                </Button>
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">{selectedEmployee.name}</h2>
+                  <p className="text-slate-600">{selectedEmployee.department}</p>
+                  <p className="text-sm text-slate-500">编号: {selectedEmployee.employeeId}</p>
+                </div>
               </div>
-            </CardContent>
-          </Card>
+              <button
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-medium text-slate-700 transition-colors"
+                onClick={() => setSelectedEmployeeId("")}
+              >
+                切换
+              </button>
+            </div>
+          </div>
         )}
 
         {selectedEmployee && (
           <>
             {/* Current Time Display */}
             <div className="text-center mb-8">
-              <div className="text-4xl font-bold text-slate-800 mb-2">
+              <div className="text-5xl font-light text-slate-900 mb-2 tracking-tight">
                 {formatTime(currentTime)}
               </div>
-              <div className="text-lg text-slate-600">
+              <div className="text-lg text-slate-600 font-medium">
                 {formatDate(currentTime)}
               </div>
             </div>
 
-            {/* Clock Status */}
-            <Card className="mb-8">
-              <CardContent className="pt-6">
-                <div className="text-center">
-                  <div className="text-sm text-slate-600 mb-2">当前状态</div>
-                  <div className="flex items-center justify-center space-x-2">
-                    <div className={`w-3 h-3 rounded-full ${getStatusColor()}`} />
-                    <span className="text-lg font-medium text-slate-800">
-                      {getStatusText()}
-                    </span>
-                  </div>
-                  <div className="text-sm text-slate-500 mt-2">
-                    {getLastAction()}
+            {/* Status Card */}
+            <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6 mb-8">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm text-slate-500 mb-1">今日状态</div>
+                  <div className="flex items-center space-x-2">
+                    <div className={`w-3 h-3 rounded-full ${getStatusColor()}`}></div>
+                    <span className="font-medium text-slate-900">{getStatusText()}</span>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Clock In/Out Buttons */}
-            <div className="space-y-4">
-              <Button
-                className="w-full bg-secondary hover:bg-emerald-600 text-white font-semibold py-6 px-8 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105 active:scale-95"
-                onClick={() => clockInMutation.mutate()}
-                disabled={clockInMutation.isPending || (todayRecord?.clockIn && !todayRecord?.clockOut)}
-                size="lg"
-              >
-                <LogIn className="mr-3" size={24} />
-                <span className="text-xl">上班打卡</span>
-              </Button>
-
-              <Button
-                className="w-full bg-accent hover:bg-amber-600 text-white font-semibold py-6 px-8 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105 active:scale-95"
-                onClick={() => clockOutMutation.mutate()}
-                disabled={clockOutMutation.isPending || !todayRecord?.clockIn || todayRecord?.clockOut}
-                size="lg"
-              >
-                <LogOut className="mr-3" size={24} />
-                <span className="text-xl">下班打卡</span>
-              </Button>
+                <div className="text-right">
+                  <div className="text-sm text-slate-500 mb-1">最近动作</div>
+                  <div className="text-sm font-medium text-slate-700">{getLastAction()}</div>
+                </div>
+              </div>
             </div>
 
-            {/* Today's Summary */}
-            <Card className="mt-8">
-              <CardContent className="pt-6">
-                <h3 className="font-semibold text-slate-800 mb-4">今日统计</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-secondary">
-                      {todayRecord?.clockIn 
-                        ? new Date(todayRecord.clockIn).toLocaleTimeString('zh-CN', { 
-                            hour12: false, 
-                            hour: '2-digit', 
-                            minute: '2-digit' 
-                          })
-                        : "--:--"
-                      }
-                    </div>
-                    <div className="text-sm text-slate-600">上班时间</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-accent">
-                      {todayRecord?.clockOut 
-                        ? new Date(todayRecord.clockOut).toLocaleTimeString('zh-CN', { 
-                            hour12: false, 
-                            hour: '2-digit', 
-                            minute: '2-digit' 
-                          })
-                        : "--:--"
-                      }
-                    </div>
-                    <div className="text-sm text-slate-600">下班时间</div>
-                  </div>
+            {/* iOS Style Clock Buttons */}
+            <div className="space-y-4 mb-8">
+              {/* Clock In Button */}
+              <button
+                className={`w-full h-20 rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
+                  todayRecord?.clockIn && !todayRecord?.clockOut
+                    ? 'bg-gray-200 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-green-200'
+                } ${clockInMutation.isPending ? 'animate-pulse' : ''}`}
+                onClick={() => clockInMutation.mutate()}
+                disabled={clockInMutation.isPending || (todayRecord?.clockIn && !todayRecord?.clockOut)}
+              >
+                <div className="flex items-center justify-center space-x-4">
+                  {clockInMutation.isPending ? (
+                    <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <LogIn className="text-white" size={32} />
+                  )}
+                  <span className="text-white text-2xl font-semibold">
+                    {clockInMutation.isPending ? '打卡中...' : '上班打卡'}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
+              </button>
+
+              {/* Clock Out Button */}
+              <button
+                className={`w-full h-20 rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
+                  !todayRecord?.clockIn || todayRecord?.clockOut
+                    ? 'bg-gray-200 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 shadow-orange-200'
+                } ${clockOutMutation.isPending ? 'animate-pulse' : ''}`}
+                onClick={() => clockOutMutation.mutate()}
+                disabled={clockOutMutation.isPending || !todayRecord?.clockIn || todayRecord?.clockOut}
+              >
+                <div className="flex items-center justify-center space-x-4">
+                  {clockOutMutation.isPending ? (
+                    <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <LogOut className="text-white" size={32} />
+                  )}
+                  <span className="text-white text-2xl font-semibold">
+                    {clockOutMutation.isPending ? '打卡中...' : '下班打卡'}
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            {/* Today's Summary Card */}
+            <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6">
+              <h3 className="font-semibold text-slate-900 mb-6 text-center">今日工作统计</h3>
+              <div className="grid grid-cols-2 gap-6">
+                <div className="text-center">
+                  <div className="text-3xl font-light text-slate-900 mb-2">
+                    {todayRecord?.clockIn 
+                      ? new Date(todayRecord.clockIn).toLocaleTimeString('zh-CN', { 
+                          hour12: false, 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })
+                      : "--:--"
+                    }
+                  </div>
+                  <div className="text-sm text-slate-500 font-medium">上班时间</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-light text-slate-900 mb-2">
+                    {todayRecord?.clockOut 
+                      ? new Date(todayRecord.clockOut).toLocaleTimeString('zh-CN', { 
+                          hour12: false, 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })
+                      : "--:--"
+                    }
+                  </div>
+                  <div className="text-sm text-slate-500 font-medium">下班时间</div>
+                </div>
+              </div>
+              
+              {todayRecord?.clockIn && todayRecord?.clockOut && todayRecord?.workHours && (
+                <div className="mt-6 pt-6 border-t border-slate-200/50 text-center">
+                  <div className="text-2xl font-light text-slate-900 mb-1">
+                    {Math.floor(todayRecord.workHours / 60)}h {todayRecord.workHours % 60}m
+                  </div>
+                  <div className="text-sm text-slate-500 font-medium">工作时长</div>
+                </div>
+              )}
+            </div>
           </>
         )}
       </main>
