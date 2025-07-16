@@ -193,17 +193,17 @@ export default function RecordsTable({
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader>
+              <TableHeader className="sticky top-0 z-10 bg-white border-b shadow-sm">
                 <TableRow>
-                  <TableHead>员工</TableHead>
-                  <TableHead>部门</TableHead>
-                  {!showEmployeesOnly && <TableHead>日期</TableHead>}
-                  {!showEmployeesOnly && <TableHead>上班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead>下班时间</TableHead>}
-                  {!showEmployeesOnly && <TableHead>工时</TableHead>}
-                  {!showEmployeesOnly && <TableHead>状态</TableHead>}
-                  {showEmployeesOnly && <TableHead>职位</TableHead>}
-                  <TableHead>操作</TableHead>
+                  <TableHead className="bg-white">员工</TableHead>
+                  <TableHead className="bg-white">部门</TableHead>
+                  {!showEmployeesOnly && <TableHead className="bg-white">日期</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white">上班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white">下班时间</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white">工时</TableHead>}
+                  {!showEmployeesOnly && <TableHead className="bg-white">状态</TableHead>}
+                  {showEmployeesOnly && <TableHead className="bg-white">职位</TableHead>}
+                  <TableHead className="bg-white">操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
