@@ -1,10 +1,12 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage, seedSQLiteData } from "./db-config";
 import { insertEmployeeSchema, insertAttendanceRecordSchema, employeeLoginSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize and seed SQLite data if needed
+  await seedSQLiteData();
   // Employee authentication routes
   app.post("/api/employee/login", async (req, res) => {
     try {
