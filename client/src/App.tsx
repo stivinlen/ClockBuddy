@@ -9,7 +9,9 @@ import AdminPage from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
+  
   const isMobile = useIsMobile();
+
   
   return (
     <Switch>

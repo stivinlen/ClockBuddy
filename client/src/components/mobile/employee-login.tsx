@@ -55,33 +55,33 @@ export default function EmployeeLogin({ onLoginSuccess }: EmployeeLoginProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 flex items-center justify-center px-6">
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-red-100 to-rose-200 flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
         {/* Logo/Title */}
         <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <div className="w-20 h-20 bg-gradient-to-br from-red-500 to-rose-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-lg">
             <User className="text-white" size={32} />
           </div>
-          <h1 className="text-2xl font-semibold text-slate-900 mb-2">员工登录</h1>
-          <p className="text-slate-600">请使用您的员工账号登录打卡系统</p>
+          <h1 className="text-2xl font-semibold text-red-900 mb-2">员工登录</h1>
+          <p className="text-red-700">请使用您的员工账号登录打卡系统</p>
         </div>
 
         {/* Login Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white/70 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 p-6">
+          <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg border border-red-200/30 p-6">
             {/* Employee ID Input */}
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
+                <label className="block text-sm font-medium text-red-800 mb-2">
                   员工编号
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
+                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-red-400" size={20} />
                   <input
                     {...register("employeeId")}
                     type="text"
                     placeholder="请输入员工编号"
-                    className="w-full pl-10 pr-4 py-3 bg-white/80 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-white/80 border border-red-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
                   />
                 </div>
                 {errors.employeeId && (
@@ -91,16 +91,16 @@ export default function EmployeeLogin({ onLoginSuccess }: EmployeeLoginProps) {
 
               {/* Password Input */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
+                <label className="block text-sm font-medium text-red-800 mb-2">
                   密码
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-red-400" size={20} />
                   <input
                     {...register("password")}
                     type="password"
                     placeholder="请输入密码"
-                    className="w-full pl-10 pr-4 py-3 bg-white/80 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-white/80 border border-red-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
                   />
                 </div>
                 {errors.password && (
@@ -114,7 +114,7 @@ export default function EmployeeLogin({ onLoginSuccess }: EmployeeLoginProps) {
           <button
             type="submit"
             disabled={loginMutation.isPending}
-            className={`w-full h-14 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
+            className={`w-full h-14 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-semibold rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
               loginMutation.isPending ? 'opacity-75 cursor-not-allowed' : ''
             }`}
           >
@@ -133,10 +133,10 @@ export default function EmployeeLogin({ onLoginSuccess }: EmployeeLoginProps) {
 
         {/* Help Text */}
         <div className="mt-8 text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-red-600">
             默认密码：123456
           </p>
-          <p className="text-xs text-slate-400 mt-2">
+          <p className="text-xs text-red-500 mt-2">
             如有问题，请联系系统管理员
           </p>
         </div>
