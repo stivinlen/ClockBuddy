@@ -114,7 +114,7 @@ export default function EmployeeLogin({ onLoginSuccess }: EmployeeLoginProps) {
           <button
             type="submit"
             disabled={loginMutation.isPending}
-            className={`w-full h-14 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-semibold rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
+            className={`w-full h-14 bg-gradient-to-r from-blue-500 to-rose-600 hover:from-blue-600 hover:to-rose-700 text-white font-semibold rounded-2xl shadow-lg transition-all duration-300 transform active:scale-95 ${
               loginMutation.isPending ? 'opacity-75 cursor-not-allowed' : ''
             }`}
           >
